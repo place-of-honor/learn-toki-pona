@@ -9,6 +9,11 @@ OBJECTS := $(ROOT)/build/session/$(ABI)
 LUA_PIN := 87306483cec50f8c750a22dda1d0742246fad756
 FLAGS = $(ICK_NDK_BASE_FLAGS) -D__ANDROID_API__=26 -D__ANDROID_MIN_SDK_VERSION__=26 -I"$(SOURCE)" -I"$(LUA)" -std=c17 -O2 -Wall -Wextra -Werror -fPIC -ffunction-sections -fdata-sections
 
+# The r27 assembler rejects the divided syntax emitted by this older ICK.
+ifeq ($(ABI),armeabi-v7a)
+FLAGS += -masm-syntax-unified
+endif
+
 .PHONY: session
 session: check-compiler
 	test "$(ICK_REVISION)" = 515c0f29fe6e2e96e10495fbaf25da93532e7722
