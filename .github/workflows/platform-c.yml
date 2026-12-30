@@ -58,3 +58,57 @@ jobs:
           name: toki-platform-${{ matrix.abi }}
           if-no-files-found: error
           path: build/platform-${{ matrix.abi }}
+
+  session-objects:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [armeabi-v7a, arm64-v8a, x86_64]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: 'ndk;27.2.12479018 cmake;3.22.1'
+      - name: Resolve the installed NDK
+        id: android-inputs
+        run: printf 'ndk=%s/ndk/27.2.12479018\n' "$ANDROID_SDK_ROOT" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/ai-ci
+          ref: 015cc7901ae0b3ad262b476f24e129b53c56db95
+          path: .aici-platform
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/ick
+          ref: 515c0f29fe6e2e96e10495fbaf25da93532e7722
+          path: .session-ick
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/lua
+          ref: 87306483cec50f8c750a22dda1d0742246fad756
+          path: .session-lua
+          persist-credentials: false
+      - name: Install compiler bootstrap dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential flex bison texinfo libgmp-dev libmpfr-dev libmpc-dev binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi binutils-x86-64-linux-gnu
+      - name: Compile quiz and modified Lua with the original session compiler
+        env:
+          ABI: ${{ matrix.abi }}
+          ICK_SOURCE: ${{ github.workspace }}/.session-ick
+          ICK_BUILD: ${{ runner.temp }}/session-build
+          ICK_STAGE: ${{ runner.temp }}/session-stage
+          NDK: ${{ steps.android-inputs.outputs.ndk }}
+        run: make -f ci/session.mk all session ICK_REVISION=515c0f29fe6e2e96e10495fbaf25da93532e7722
+      - name: Preserve objects and evidence under the exact ABI
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: toki-session-${{ matrix.abi }}
+          path: build/session
+          if-no-files-found: error

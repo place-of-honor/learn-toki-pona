@@ -9,7 +9,7 @@ permissions:
 jobs:
   session-host:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 60
     env:
       ASAN_OPTIONS: detect_leaks=0
     steps:
@@ -27,15 +27,8 @@ jobs:
           github-token: ${{ github.token }}
           merge-multiple: true
           path: qualified-ick
-      - name: Existing exact Grease producer runtime
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          repository: dilapidated-shed/grease
-          run-id: 37478624499
-          artifact-ids: 11419719229
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: grease
+      - name: Rebuild the original Grease test runtime and verify its historical digest
+        uses: isomorphisms/fastchat/.github/actions/pinned-grease@b43061a9fe4b580ffb5ce513d11847e15dd048a0
       - name: Pinned actual modified Lua source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:

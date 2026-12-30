@@ -15,3 +15,10 @@ runs:
         path: .toki-platform-stages
     - shell: bash
       run: make -f ci/platform.mk restore STAGES="$TOKI_PONA_ICK_STAGE_ROOT"
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        pattern: toki-session-*
+        merge-multiple: true
+        path: .toki-session
+    - shell: sh
+      run: printf 'TOKI_PONA_SESSION_OBJECT_ROOT=%s/.toki-session\n' "$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
