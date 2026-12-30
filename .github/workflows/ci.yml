@@ -54,13 +54,14 @@ jobs:
             fi
           done
 
-      - name: Reject retired WebView application layers
-        run: |
-          set -eu
-          test ! -e app/src/gradle/java/org/tokipona/drills/MainActivity.java
-          test ! -e app/src/main/smali/org/tokipona/drills/MainActivity.smali
-          ! grep -R -n 'android.webkit.WebView' app || true
-          grep -Fq 'android.app.NativeActivity' app/src/main/AndroidManifest.xml
+      - name: Build the pinned native Grease runtime
+        id: grease
+        uses: isomorphisms/ai-ci/grease-fixtures@e44ea1ade6a3130da35e751c65155c1b274c649c
+
+      - name: Reject retired WebView application layers and exercise negative controls
+        env:
+          GREASE: ${{ steps.grease.outputs.executable }}
+        run: '"$GREASE" ci/test-native-source.grease "$GREASE" ci/check-native-source.grease app'
 
   # Corpus/model verification is owned by the Qualified Icky quiz session host
   # workflow, which compiles the same parser tests through exact ICK.
