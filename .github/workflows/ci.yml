@@ -108,6 +108,8 @@ jobs:
           set -eu
           apk=build/Toki-Pona-Drills-native-v1.1.0.apk
           test -s "$apk"
+          unzip -p "$apk" assets/lua-LICENSE > /tmp/toki-apk-lua-LICENSE
+          cmp third_party/lua-LICENSE /tmp/toki-apk-lua-LICENSE
           unzip -l "$apk" > /tmp/apk-files.txt
           grep -Fq 'assets/quizzes.txt' /tmp/apk-files.txt
           grep -Fq 'lib/armeabi-v7a/libtokipona_drills.so' /tmp/apk-files.txt
@@ -160,6 +162,8 @@ jobs:
           bundle=build/Toki-Pona-Drills-native-v1.1.0.aab
           bundletool=build/bundletool-all-1.18.3.jar
           test -s "$bundle"
+          unzip -p "$bundle" base/assets/lua-LICENSE > /tmp/toki-aab-lua-LICENSE
+          cmp third_party/lua-LICENSE /tmp/toki-aab-lua-LICENSE
 
           unzip -l "$bundle" > /tmp/aab-files.txt
           grep -Fq 'base/assets/quizzes.txt' /tmp/aab-files.txt
@@ -177,6 +181,8 @@ jobs:
             --overwrite
 
           unzip -p /tmp/toki-pona.apks universal.apk > /tmp/universal.apk
+          unzip -p /tmp/universal.apk assets/lua-LICENSE > /tmp/toki-universal-lua-LICENSE
+          cmp third_party/lua-LICENSE /tmp/toki-universal-lua-LICENSE
           unzip -l /tmp/universal.apk > /tmp/universal-files.txt
           grep -Fq 'assets/quizzes.txt' /tmp/universal-files.txt
           grep -Fq 'lib/' /tmp/universal-files.txt

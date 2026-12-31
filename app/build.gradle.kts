@@ -16,6 +16,7 @@ val appVersionName = System.getenv("PLAY_VERSION_NAME") ?: "1.1.0"
 val generatedQuizAssets = layout.buildDirectory.dir("generated/quiz-assets")
 val syncQuizAssets = tasks.register<Copy>("syncQuizAssets") {
     from(rootProject.file("quizzes.txt"))
+    from(rootProject.file("third_party/lua-LICENSE"))
     into(generatedQuizAssets)
 }
 

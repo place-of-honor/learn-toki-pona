@@ -38,6 +38,7 @@ output_dir="$project_root/build"
 mkdir -p "$staging/assets" "$output_dir"
 
 cp "$project_root/quizzes.txt" "$staging/assets/quizzes.txt"
+cp "$project_root/third_party/lua-LICENSE" "$staging/assets/lua-LICENSE"
 
 if [ -d "$project_root/app/src/main/assets/fonts" ]; then
     mkdir -p "$staging/assets/fonts"
@@ -81,6 +82,7 @@ cp "$base_apk" "$unsigned_apk"
     cd "$staging"
     zip -0 -q "$unsigned_apk" \
         assets/quizzes.txt \
+        assets/lua-LICENSE \
         lib/arm64-v8a/libtokipona_drills.so \
         lib/armeabi-v7a/libtokipona_drills.so \
         lib/x86_64/libtokipona_drills.so
